@@ -10,7 +10,7 @@ Especialización en Ciencia de Datos · Inteligencia Artificial · UPeU
 | Integrantes | Jorge Ricardo Chambilla Araca (@JorgeAdrian2030) |
 | Cliente | Centro municipal de monitoreo urbano de Tacna (escenario institucional representativo, sin convenio formal; propuesta propia). |
 | Modalidad | Multimodal (audio y texto) |
-| Estado | CP1 ☐ (propuesta preparada para revisión) · CP2 ☐ · Artículo ☐ · CP3 ☐ · CP4 ☐ · Final ☐ |
+| Estado | CP1 ✅ (integrado en main) · CP2 ✅ (evaluación experimental concluida; entrega y revisión pendientes) · Artículo ☐ · CP3 ☐ · CP4 ☐ · Final ☐ |
 
 ## 1. Problema y cliente (CP1)
 
@@ -34,14 +34,14 @@ En situaciones de emergencia, las comunicaciones convencionales pueden verse lim
 |---|---|---|---|
 | F1 macro, precisión y recall por clase, fidelidad documental, latencia y éxito de tareas | Grabaciones acústicas urbanas y escenario representativo de monitoreo | Clasificación, alertas digitales, reportes e interfaz gráfica | Archivos WAV y metadatos opcionales del evento |
 
-**Documentación del CP1:** [Propuesta completa en PDF](docs/CP1_SIAAR.pdf) · [Referencias y recursos](docs/referencias.md). Enlaces previstos para los archivos que se cargarán en esta entrega.
+**Documentación del CP1:** [Propuesta completa en PDF](docs/CP1_SIAAR.pdf) · [Referencias y recursos](docs/referencias.md).
 
-## 2. Artículo científico base (CP1 · validado por el profesor)
+## 2. Artículo científico base (CP1)
 
 - **Referencia:** Kong, Q., Cao, Y., Iqbal, T., Wang, Y., Wang, W., & Plumbley, M. D. (2020). PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition. *IEEE/ACM Transactions on Audio, Speech, and Language Processing*, 28, 2880–2894. https://doi.org/10.1109/TASLP.2020.3030497
 - **Idea central:** redes neuronales preentrenadas en AudioSet que transfieren representaciones acústicas a nuevas tareas de reconocimiento de audio.
 - **Qué reproducimos o adaptamos:** CNN10 como extractor preentrenado, nuevo clasificador de diez clases y ajuste fino parcial sobre UrbanSound8K. Se propone integrar RAG como contribución tecnológica; la originalidad científica requiere revisar antecedentes.
-- **Estado:** artículo propuesto; validación del profesor pendiente. Presentación prevista: 20/12/2026.
+- **Estado:** artículo base seleccionado en CP1; PR del CP1 integrado en main. Presentación y análisis crítico previstos para el 20/12/2026. No se dispone de confirmación separada de la validación del artículo.
 
 ### Modelo preentrenado y viabilidad técnica (CP1)
 
@@ -52,36 +52,148 @@ En situaciones de emergencia, las comunicaciones convencionales pueden verse lim
 | Código | [Repositorio oficial](https://github.com/qiuqiangkong/audioset_tagging_cnn), MIT |
 | Entrada | Audio mono a 32 kHz; FFT 1024 muestras, salto 320, 64 bandas Mel |
 | Adaptación | Clasificador multiclase de diez categorías; último bloque convolucional y capa densa ajustables |
-| Parámetros | Aproximadamente 5,2 millones originales; 5 130 para la nueva capa; aproximadamente 3,8 millones ajustables en M1, pendiente de conteo |
-| Entorno | Google Colab, GPU T4 si disponible, Python, PyTorch, TorchLibrosa, NumPy, Pandas, scikit-learn |
-| Memoria | 2–6 GB estimados para CNN10 |
-| Tiempo por partición | Línea base: 10–45 min; ajuste parcial: 30–120 min |
-| Volumen | 8 732 audios disponibles; ocho de diez folds previstos para entrenamiento por iteración |
+| Parámetros | 6 302 735 parámetros totales contabilizados en el CNN10 cargado (incluye el frontend y la salida original); 0 entrenables en el extractor congelado y 5 130 en el nuevo clasificador. Conteo de M1 pendiente |
+| Entorno | Google Colab, Tesla T4 verificada, Python 3.13.18, PyTorch 2.14.1+cu130, TorchLibrosa, NumPy, Pandas, scikit-learn |
+| Memoria | 2–6 GB estimados para CNN10; consumo máximo real aún no medido |
+| Tiempo por partición | CP2 medido: extracción completa 1,92 min; entrenamiento del clasificador 6,33 s. Ajuste parcial de M1: estimación de CP1 de 30–120 min por fold, pendiente de prueba |
+| Volumen | 8 732 audios originales; 8 653 utilizados en CP2 tras auditoría de fsID |
 | Contingencia | Reducir lote, épocas y capas ajustables; guardar checkpoints; ejecutar LLM por separado o cuantizado |
 
-Los tiempos, memoria y conteos aproximados son estimaciones de planificación, no resultados medidos. Está pendiente descargar y cargar pesos, confirmar licencia específica, verificar GPU, ejecutar inferencia y un lote de entrenamiento, y medir memoria y tiempo. El mAP 0,380 corresponde al preentrenamiento en AudioSet, no al desempeño de SIAAR.
+En CP2 se verificó la GPU, se descargaron y cargaron los pesos y se ejecutó la inferencia y el entrenamiento del clasificador. La memoria máxima utilizada y la licencia específica de los pesos originales siguen pendientes de confirmación. El mAP 0,380 corresponde al preentrenamiento en AudioSet, no al desempeño de SIAAR.
 
 ## 3. Datos (CP2)
 
-**Plan preliminar del CP1; preparación y evaluación pendientes.**
+**Preparación y auditoría ejecutadas el 12/12/2026.**
 
-UrbanSound8K (Salamon, Jacoby y Bello, 2014): 8 732 fragmentos WAV etiquetados de hasta cuatro segundos, diez clases y diez folds predefinidos, con metadatos CSV. Licencia declarada del dataset: CC BY-NC 3.0 (uso no comercial). [Fuente y descarga oficial](https://urbansounddataset.weebly.com/urbansound8k.html).
+UrbanSound8K (Salamon, Jacoby y Bello, 2014): 8 732 fragmentos WAV etiquetados de hasta cuatro segundos, diez clases y diez folds predefinidos, con metadatos CSV. Licencia declarada: CC BY-NC 3.0 (uso no comercial). [Fuente oficial](https://urbansounddataset.weebly.com/urbansound8k.html) · [Descarga Zenodo](https://zenodo.org/records/1203745).
 
-Clases: aire acondicionado, claxon, niños jugando, ladridos, taladro, motor al ralentí, disparos, martillo neumático, sirenas y música callejera. La clase `gun_shot` tiene 374 muestras (4,28 %), lo cual motiva evaluación por clase.
+### 3.1. Adquisición y análisis exploratorio
 
-Se prevé conversión a mono, remuestreo y representación log-Mel. Se conservarán los folds originales y se auditará `fsID` para prevenir fuga de datos. Protocolo objetivo: diez iteraciones con ocho folds de entrenamiento, uno de validación y uno de prueba. Alternativa según recursos: folds 1–8 entrenamiento, 9 validación y 10 prueba; sin afirmar comparabilidad directa con validación cruzada completa. Se documentará cualquier posible solapamiento con el preentrenamiento.
+- Archivo `UrbanSound8K.tar.gz`: 6 023 741 708 bytes; descarga completa en 23 min 18 s.
+- Metadatos: 8 732 filas y 8 columnas; cero valores nulos en las ocho columnas originales.
+- Archivos WAV encontrados: 8 732; faltantes: 0.
+- Se analizaron duración, distribución de clases y formas de onda; se comprobó la reproducción de una muestra real.
+- No se redistribuyen los audios completos en GitHub. Se conservan sus etiquetas originales.
 
-La descarga completa está pendiente. No se subirán los datos completos al repositorio; las instrucciones se documentarán en `data/README.md`. Se usarán datos autorizados y se reconocerán las limitaciones de representatividad local.
+| Clase | Muestras originales |
+|---|---:|
+| air_conditioner | 1000 |
+| car_horn | 429 |
+| children_playing | 1000 |
+| dog_bark | 1000 |
+| drilling | 1000 |
+| engine_idling | 1000 |
+| gun_shot | 374 |
+| jackhammer | 1000 |
+| siren | 929 |
+| street_music | 1000 |
+| **Total** | **8732** |
+
+La clase `gun_shot` representa el 4,28 % del conjunto original. El desbalance justifica la evaluación mediante F1 macro y métricas por clase.
+
+### 3.2. Particiones y prevención de fuga de datos
+
+Se eligió el protocolo de partición fija previsto como alternativa en CP1, por alcance y disponibilidad de tiempo: folds 1–8 para entrenamiento, 9 para validación y 10 para prueba. No equivale a una validación cruzada completa de diez folds.
+
+La auditoría detectó un `fsID` compartido entre entrenamiento y validación (`180937`): 79 fragmentos `jackhammer` del fold 1 y 16 fragmentos `drilling` del fold 9. Se excluyeron solamente los 79 fragmentos de entrenamiento, sin modificar validación ni prueba. Los archivos originales permanecen intactos.
+
+| Partición | Folds | Antes | Después | Porcentaje final |
+|---|---|---:|---:|---:|
+| Entrenamiento | 1–8 | 7079 | 7000 | 80,90 % |
+| Validación | 9 | 816 | 816 | 9,43 % |
+| Prueba | 10 | 837 | 837 | 9,67 % |
+| **Total** | | **8732** | **8653** | **100 %** |
+
+Después de la corrección, las tres intersecciones de `fsID` entre particiones fueron cero. Esto descarta ese tipo de solapamiento dentro del experimento, pero no demuestra ausencia de duplicados acústicos o de solapamiento con AudioSet. Las mismas particiones depuradas se conservarán para M1.
+
+Manifiestos: [entrenamiento](data/particion_train.csv) · [validación](data/particion_val.csv) · [prueba](data/particion_test.csv).
+
+### 3.3. Preprocesamiento acústico
+
+- Conversión a mono y remuestreo a 32 000 Hz con librosa.
+- Duración fija de 4 segundos (128 000 muestras float32), mediante relleno con ceros o recorte.
+- Frontend de CNN10: ventana de 1024 muestras, salto de 320, 64 bandas Mel, rango de 50 a 14 000 Hz.
+- Extracción de embeddings de 512 dimensiones en lotes de 32, con CNN10 en modo evaluación y sin gradientes.
+
+Se procesaron las 8 653 muestras; matrices obtenidas: entrenamiento (7000, 512), validación (816, 512) y prueba (837, 512). Tiempo total de extracción y almacenamiento: 1,92 minutos. La representatividad de grabaciones urbanas de Tacna sigue pendiente de evaluación.
 
 ## 4. Línea base (CP2)
 
-Plan: congelar el extractor CNN10 y entrenar únicamente una nueva capa de clasificación de diez categorías. No se ajustarán los parámetros preentrenados en M0. Se utilizarán las mismas particiones de prueba que en M1.
+**M0 implementado, entrenado y evaluado.** Se empleó transferencia de aprendizaje con CNN10 congelado y un clasificador lineal nuevo de 512 entradas y 10 salidas. No se modificaron los pesos preentrenados.
 
-| Modelo | F1 macro | Recall de la clase gun_shot | Observaciones |
-|---|---|---|---|
-| M0: CNN10 congelado + clasificador nuevo | Pendiente | Pendiente | Sin evaluación ejecutada |
+```mermaid
+flowchart LR
+    A[Audio mono 32 kHz] --> B[128 000 muestras]
+    B --> C[CNN10 congelado]
+    C --> D[Embedding 512]
+    D --> E[Clasificador lineal 512 a 10]
+    E --> F[Clase candidata]
+```
 
-Se reportarán también accuracy, precisión y F1 por clase, matriz de confusión y análisis de errores.
+### 4.1. Configuración experimental y viabilidad
+
+| Elemento | Configuración ejecutada |
+|---|---|
+| GPU | Tesla T4, CUDA disponible |
+| Memoria GPU disponible según propiedades | 14,56 GiB de capacidad total |
+| RAM total | 12,67 GiB |
+| Disco libre inicial | 112,54 GiB |
+| Pesos CNN10 | 25 237 595 bytes, descargados de Zenodo |
+| Parámetros CNN10 congelados | 6 302 735 |
+| Clasificador | Linear(512, 10), 5 130 parámetros entrenables |
+| Semilla | 42 (NumPy y PyTorch) |
+| Optimizador | AdamW, learning rate 0,001 |
+| Pérdida | CrossEntropyLoss sin ponderación |
+| Lote / épocas máximas | 32 / 15 |
+| Early stopping | Paciencia 5; no se activó en las 15 épocas |
+| Selección del checkpoint | Menor pérdida de validación, época 11 (0,4850) |
+| Tiempo de entrenamiento del clasificador | 6,33 segundos |
+
+El tiempo del clasificador no incluye la extracción de embeddings. Los tiempos corresponden a una ejecución en Colab, no a garantías de desempeño en otros equipos. No se midió el consumo máximo real de memoria.
+
+### 4.2. Resultados sobre el conjunto de prueba
+
+Se evaluó el checkpoint seleccionado mediante validación en las 837 muestras de prueba reservadas. El conjunto de prueba no se utilizó para actualizar pesos ni seleccionar el checkpoint.
+
+| Modelo | Accuracy | Precision macro | Recall macro | F1 macro | Recall gun_shot |
+|---|---:|---:|---:|---:|---:|
+| M0: CNN10 congelado + clasificador nuevo | 0,8399 | 0,8763 | 0,8398 | 0,8503 | 0,9375 |
+
+Clasificaciones correctas: 703 de 837; errores: 134.
+
+| Clase | Precision | Recall | F1-score | Soporte |
+|---|---:|---:|---:|---:|
+| air_conditioner | 0,6466 | 0,7500 | 0,6944 | 100 |
+| car_horn | 0,9630 | 0,7879 | 0,8667 | 33 |
+| children_playing | 0,8198 | 0,9100 | 0,8626 | 100 |
+| dog_bark | 0,6935 | 0,8600 | 0,7679 | 100 |
+| drilling | 0,8652 | 0,7700 | 0,8148 | 100 |
+| engine_idling | 0,8265 | 0,8710 | 0,8482 | 93 |
+| gun_shot | 1,0000 | 0,9375 | 0,9677 | 32 |
+| jackhammer | 1,0000 | 0,9896 | 0,9948 | 96 |
+| siren | 1,0000 | 0,6024 | 0,7519 | 83 |
+| street_music | 0,9485 | 0,9200 | 0,9340 | 100 |
+
+### 4.3. Curvas de aprendizaje y análisis de errores
+
+![Curvas de aprendizaje M0](resultados/curvas_M0.png)
+
+El accuracy de entrenamiento llegó a 92,20 % en la época 15. El máximo accuracy de validación fue 83,58 % (épocas 9 y 10). Se seleccionó la época 11 por su menor pérdida de validación (0,4850), según el criterio definido. La divergencia entre las curvas indica posible sobreajuste.
+
+![Matriz de confusión M0](resultados/matriz_M0.png)
+
+- `gun_shot`: 30 de 32 muestras correctas, 2 falsos negativos clasificados como `dog_bark` y cero falsos positivos en esta prueba. F1: 96,77 %. No garantiza ausencia de falsas alertas en condiciones reales.
+- `siren`: 50 de 83 reconocidas; 27 confundidas con `dog_bark`. Recall: 60,24 %.
+- Otras confusiones relevantes: `drilling` con `air_conditioner` (16) y `engine_idling` con `air_conditioner` (12).
+
+### 4.4. Evidencias y artefactos
+
+- [Notebook de implementación](notebooks/SIAAR_CP2_Linea_Base.ipynb).
+- [Métricas globales](resultados/metricas_M0.csv) · [Reporte por clase](resultados/reporte_clases_M0.csv).
+- [Historial de entrenamiento](resultados/historial_M0.csv) · [Matriz numérica](resultados/matriz_M0.csv) · [Predicciones](resultados/predicciones_M0.csv).
+- [Pesos del nuevo clasificador](resultados/M0_mejor.pth), distintos de los pesos originales de CNN10.
+
+Los embeddings completos se respaldaron localmente y pueden regenerarse con el notebook. La integración de RAG y el ajuste fino de CNN10 aún no se han ejecutado.
 
 ## 5. Mejora sobre la línea base (CP3)
 
@@ -97,10 +209,10 @@ Se reportarán también accuracy, precisión y F1 por clase, matriz de confusió
 
 | Modelo / versión | F1 macro | Recall gun_shot | Δ vs. línea base |
 |---|---|---|---|
-| Línea base M0 | Pendiente | Pendiente | — |
+| Línea base M0 | 0,8503 | 0,9375 | — |
 | Con la mejora M1 | Pendiente | Pendiente | Pendiente |
 
-Los hiperparámetros son iniciales y se validarán sin utilizar datos de prueba para ajustar el modelo. Los detalles y evidencias se registrarán en `docs/experiments.md`.
+Los hiperparámetros de M0 corresponden al experimento ejecutado; los de M1 son una propuesta. Se mantendrán las particiones depuradas y se seleccionarán las configuraciones de M1 solo con entrenamiento y validación. No se reajustará M0 usando los resultados de prueba. Los detalles de M1 se registrarán en `docs/experiments.md`.
 
 ## 6. Aplicación con LLM/VLM: RAG y/o agentes (CP4)
 
@@ -131,13 +243,25 @@ flowchart TD
 
 ## 7. Resultados, riesgos y limitaciones (Final)
 
-No existen todavía resultados experimentales ni un prototipo desplegado.
+El CP2 cuenta con resultados experimentales de M0 (ver sección 4). Aún no existe un prototipo integrado ni desplegado. El rendimiento se limita a la partición fija de UrbanSound8K: no demuestra generalización a Tacna, ni reducción de delitos o tiempos de respuesta. El pequeño soporte de `gun_shot`, el posible sobreajuste y el bajo recall de `siren` son limitaciones observadas. El CP3 evaluará el ajuste fino con el mismo protocolo, sin usar prueba para optimizar hiperparámetros.
 
 Riesgos preliminares y controles: falsos positivos y negativos (análisis de errores y verificación humana); desbalance (evaluar ponderación de la pérdida con datos de entrenamiento); generalización limitada a ambientes locales; alucinaciones (referencias y abstención); inyección de prompts (separar documentos e instrucciones y realizar pruebas); privacidad (datos autorizados y minimización). No se automatizarán decisiones coercitivas ni se publicarán credenciales.
 
 ## 8. Cómo ejecutar
 
-El CP1 es documental. La implementación y las instrucciones reproducibles de SIAAR están pendientes. Se conservan a continuación los comandos de la plantilla como referencia para las próximas etapas; no constituyen una ejecución verificada del prototipo SIAAR.
+### Reproducción del CP2 en Google Colab
+
+1. Abrir [el notebook CP2](notebooks/SIAAR_CP2_Linea_Base.ipynb) en Google Colab y activar GPU (preferentemente T4).
+2. Ejecutar las celdas en orden: verificar entorno, descargar y extraer UrbanSound8K, cargar metadatos, auditar los fsID y excluir las 79 muestras indicadas. Comparar los tamaños con los manifiestos de `data/`.
+3. Instalar TorchLibrosa mediante la celda del notebook, clonar el repositorio oficial PANNs y descargar los pesos CNN10 desde Zenodo. No reinstalar PyTorch si CUDA ya funciona.
+4. Ejecutar preprocesamiento, extracción de embeddings, entrenamiento M0 y evaluación del checkpoint elegido. Los archivos se generan en `/content/resultados/`.
+5. Descargar el respaldo ZIP y el notebook. El almacenamiento `/content/` es temporal; el dataset y los embeddings no se incluyen en GitHub.
+
+Fuentes: [UrbanSound8K](https://zenodo.org/records/1203745) · [PANNs código](https://github.com/qiuqiangkong/audioset_tagging_cnn) · [pesos CNN10](https://zenodo.org/records/3960586). La reproducción se realizó en el entorno Colab descrito en la sección 4; falta fijar las versiones completas de dependencias y el commit exacto de PANNs para fortalecer la reproducibilidad.
+
+### Aplicación integrada (pendiente de CP4)
+
+Se conservan los comandos originales de la plantilla como referencia. No constituyen una ejecución verificada de la aplicación integrada:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
@@ -163,7 +287,7 @@ python app/app.py
 | FAISS y demás bibliotecas | Registrar versiones y licencias definitivas durante la implementación |
 | Plantilla del curso | Repositorio proporcionado por el docente; conservar sus créditos y archivos de licencia |
 
-Contribución actual del grupo: definición del problema, alcance, arquitectura propuesta y plan de adaptación y evaluación. El código, entrenamiento e integración aún están pendientes. El uso de licencias de terceros no queda sustituido por la licencia del repositorio.
+Contribución actual del grupo: definición del problema, alcance, arquitectura propuesta, auditoría y preparación de datos, implementación reproducible en notebook y evaluación de M0. El ajuste fino y la integración generativa aún están pendientes. Los metadatos y artefactos derivados conservan la atribución y restricciones aplicables de UrbanSound8K; no se incluyen los WAV ni los pesos originales de PANNs. El uso de licencias de terceros no queda sustituido por la licencia del repositorio.
 
 Referencias complementarias: Salamon, J., Jacoby, C., & Bello, J. P. (2014). A dataset and taxonomy for urban sound research. https://doi.org/10.1145/2647868.2655045; Lewis, P., et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. https://arxiv.org/abs/2005.11401.
 
@@ -171,8 +295,8 @@ Referencias complementarias: Salamon, J., Jacoby, C., & Bello, J. P. (2014). A d
 
 | Entrega | PR | Tag | Fecha |
 |---|---|---|---|
-| CP1 | Pendiente | `cp1` (previsto) | Pendiente de registro; plazo original 04/12/2026 |
-| CP2 | Pendiente | `cp2` (previsto) | 11/12/2026 (programada) |
+| CP1 | [#1](https://github.com/ia-upg-upeu/g07/pull/1) (merged) | `cp1` (pendiente) | PR creado 06/12/2026; integración confirmada en captura del 12/12/2026 |
+| CP2 | Pendiente de apertura | `cp2` (previsto) | Plazo original 11/12/2026; experimentación y versionamiento en rama 12/12/2026; exposición 13/12/2026 coordinada con el docente |
 | CP3 | Pendiente | `cp3` (previsto) | 25/12/2026 (programada) |
 | CP4 | Pendiente | `cp4` (previsto) | 01/01/2027 (programada) |
 | Final | Pendiente | `final` (previsto) | 09/01/2027 (programada) |
