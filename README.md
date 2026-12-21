@@ -195,6 +195,32 @@ El accuracy de entrenamiento llegó a 92,20 % en la época 15. El máximo accura
 
 Los embeddings completos se respaldaron localmente y pueden regenerarse con el notebook. La integración de RAG y el ajuste fino de CNN10 aún no se han ejecutado.
 
+### 4.5. Contribución de mejora - Sesiones 4 y 5
+
+**Mejora propuesta:** ajuste fino parcial de CNN10 (M1).
+
+La propuesta busca adaptar las representaciones acústicas
+al dominio de UrbanSound8K y evaluar una posible mejora
+respecto a la línea base M0.
+
+| Métrica | M0 (evaluado) | M1 (pendiente) |
+|---|---:|---|
+| Accuracy | 0.8399 | Por evaluar |
+| F1 macro | 0.8503 | Por evaluar |
+| Recall gun_shot | 0.9375 | Por evaluar |
+| Recall siren | 0.6024 | Por evaluar |
+
+Se conservarán las mismas particiones depuradas y
+las métricas de evaluación del CP2.
+
+Documentación complementaria:
+
+- [Registro de decisiones](docs/decisions.md)
+- [Registro de experimentos](docs/experiments.md)
+
+**Estado:** propuesta documentada. La implementación
+y evaluación experimental de M1 están pendientes para CP3.
+
 ## 5. Mejora sobre la línea base (CP3)
 
 **Mejora propuesta (pendiente de acuerdo con el profesor):** ajuste fino parcial del último bloque convolucional y capa densa, comparado con M0.
