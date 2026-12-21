@@ -58,3 +58,15 @@
 - Comparar M0 y M1 bajo las mismas condiciones experimentales.
 - Seleccionar hiperparámetros sin utilizar el conjunto de prueba.
 
+## Contribución de mejora experimental — Sesiones 4 y 5
+
+**Fecha:** 2026-12-20
+
+- **Modelo de referencia (M0):** CNN10 preentrenada con parámetros congelados y clasificador lineal de 10 categorías.
+- **Mejora propuesta (M1):** ajuste fino parcial de CNN10.
+- **Justificación:** adaptar las representaciones acústicas al dominio de UrbanSound8K, manteniendo un costo computacional moderado.
+- **Alternativas consideradas:** entrenamiento desde cero y ajuste fino completo.
+- **Protocolo:** conservar las mismas particiones depuradas y métricas del CP2. Seleccionar el modelo mediante validación, sin utilizar el conjunto de prueba para ajustar hiperparámetros.
+- **Estado:** propuesta documentada; implementación, evaluación experimental y comparación con M0 pendientes de ejecución en el CP3.
+
+
