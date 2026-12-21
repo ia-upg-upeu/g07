@@ -2,8 +2,8 @@
 
 | ID | Fecha | Modelo | Datos | Configuración | Métricas | Conclusión |
 |---|---|---|---|---|---|---|
-| E01 | | línea base | prueba | sin ajuste | | |
-| E02 | | LoRA r=8 | entrenamiento/validación | lr=2e-4, 3 épocas | | |
+| E01 | 2026-12-12 | M0 - CNN10 congelada | UrbanSound8K depurado | AdamW, 15 épocas, checkpoint época 11 | Accuracy=0.8399; F1 macro=0.8503 | Línea base evaluada |
+| E02 | Por ejecutar | M1 - CNN10 | Mismas particiones de E01 | Fine-tuning parcial previsto | Pendientes | Experimento planificado para CP3 |
 
 ## CP2 - Experimento E01: Línea base M0
 
@@ -161,3 +161,24 @@ el modelo sobre los datos de prueba.
 
 La mejora de M1 respecto a M0 deberá demostrarse
 experimentalmente.
+
+## Conclusiones de la línea base M0
+
+- Accuracy global: 83.99 %.
+- F1-score macro: 85.03 %.
+- F1-score de gun_shot: 96.77 %.
+- Recall de siren: 60.24 %.
+- Se identifican oportunidades de mejora en la
+  clasificación de eventos acústicos.
+
+## Experimento E02 - Modelo M1 (planificado)
+
+- Estrategia: fine-tuning parcial de CNN10.
+- Referencia experimental: modelo M0.
+- Datos: mismas particiones depuradas del CP2.
+- Evaluación: accuracy, F1 macro y métricas por clase.
+- Selección del modelo: mediante validación.
+- Estado: pendiente de implementación y evaluación.
+
+Los resultados de M1 se incorporarán después de su
+ejecución experimental en el CP3.
