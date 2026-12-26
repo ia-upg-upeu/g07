@@ -70,3 +70,19 @@
 - **Estado:** propuesta documentada; implementación, evaluación experimental y comparación con M0 pendientes de ejecución en el CP3.
 
 
+
+## CP3 - Decisiones metodológicas ejecutadas
+
+| Decisión | Justificación |
+|---|---|
+| Descongelar el bloque 4 | Adaptar las características acústicas al dominio objetivo. |
+| Inicializar desde M0 | Aprovechar el clasificador previamente entrenado. |
+| Conservar las particiones CP2 | Garantizar condiciones comparables. |
+| Ejecutar una época | Obtener una primera evaluación con los recursos y plazo disponibles. |
+| Congelar estadísticas BatchNorm | Mantener estables las estadísticas del modelo preentrenado. |
+| Evaluar la prueba al finalizar | Evitar usarla para elegir hiperparámetros. |
+| Priorizar F1 macro y métricas por clase | Considerar el desbalance de categorías. |
+| No versionar pesos M1 | Reducir el tamaño del repositorio y facilitar su reproducción. |
+
+La mejora observada es preliminar. Se mantiene la
+verificación humana como requisito para alertas operativas.

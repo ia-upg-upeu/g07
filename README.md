@@ -328,3 +328,91 @@ Referencias complementarias: Salamon, J., Jacoby, C., & Bello, J. P. (2014). A d
 | Final | Pendiente | `final` (previsto) | 09/01/2027 (programada) |
 
 Presentaciones programadas: CP1 06/12/2026; CP2 13/12/2026; artículo 20/12/2026; CP3 27/12/2026; CP4 03/01/2027; final 09/01/2027. El integrante registrado asumirá las actividades de datos, entrenamiento, evaluación, RAG, interfaz y documentación mientras no se modifique la composición del grupo.
+\n
+## CP3 - Ajuste fino parcial de CNN10 (M1)
+
+**Estado:** ejecutado y evaluado.
+
+### Configuración experimental
+
+- Modelo inicial: PANNs CNN10 preentrenada y clasificador M0.
+- Ajuste fino del bloque convolucional 4 y del clasificador.
+- Bloques 1, 2 y 3 congelados.
+- Estadísticas de BatchNorm y dropout en modo evaluación.
+- AdamW: learning rate CNN10 = 0.00001.
+- Learning rate del clasificador = 0.0001.
+- Batch size = 32; semilla = 42; épocas = 1.
+- GPU Tesla T4.
+- Entrenamiento: 7000 muestras.
+- Validación: 816 muestras.
+- Prueba: 837 muestras.
+
+### Comparación experimental M0 vs. M1
+
+| Métrica | M0 | M1 | Diferencia (pp) |
+|---|---:|---:|---:|
+| Accuracy | 83.99% | 85.07% | +1.08 |
+| Precision macro | 87.63% | 87.57% | -0.06 |
+| Recall macro | 83.98% | 85.73% | +1.75 |
+| F1 macro | 85.03% | 86.07% | +1.04 |
+| Recall gun_shot | 93.75% | 96.88% | +3.13 |
+| F1 gun_shot | 96.77% | 98.41% | +1.64 |
+| Recall siren | 60.24% | 61.45% | +1.21 |
+| F1 siren | 75.19% | 76.12% | +0.93 |
+
+M1 clasificó correctamente 712 de 837 muestras,
+frente a 703 de M0.
+
+### Costo computacional
+
+- Tiempo de entrenamiento M1: 90.12 segundos.
+- Memoria GPU máxima asignada por PyTorch: 1.36 GiB.
+- El tiempo de M0 (6.33 segundos) corresponde solo al
+  entrenamiento del clasificador, sin extracción de embeddings.
+  Por ello, los tiempos no son directamente equivalentes.
+
+### Análisis de errores
+
+- Disparos confundidos con ladridos: de 2 a 1.
+- Sirenas confundidas con ladridos: de 27 a 24.
+- Taladros confundidos con aire acondicionado: de 16 a 14.
+- Motores confundidos con aire acondicionado: persisten 12 casos.
+- M1 presenta cero falsos positivos de disparos en esta prueba.
+
+### Limitaciones
+
+Se realizó una sola época de ajuste fino. No se optimizó
+exhaustivamente el número de épocas ni se midió la variabilidad
+entre semillas. Las mejoras son preliminares y moderadas.
+
+La cantidad de disparos en prueba es de 32 muestras.
+Los resultados no garantizan ausencia de falsas alertas en
+ambientes urbanos reales. El sistema requiere validación local
+y supervisión humana.
+
+La comparación de errores anterior es agregada por clase;
+queda pendiente identificar las correcciones por muestra.
+
+### Relación con PANNs
+
+El artículo base fundamenta la transferencia de aprendizaje
+mediante redes acústicas preentrenadas. SIAAR utiliza CNN10
+y UrbanSound8K, mientras que los experimentos de transferencia
+del artículo emplean CNN14 y otros conjuntos de datos.
+
+Los resultados de ambos estudios no son directamente comparables.
+
+### Evidencias y reproducibilidad
+
+- Notebook: `notebooks/SIAAR_CP3_M1.ipynb`.
+- Código fuente: `src/train_m1.py`.
+- Configuración: `eval/configs/m1_config.json`.
+- Resultados y gráficos: `eval/`.
+- Los pesos de M1 pueden regenerarse mediante el notebook.
+- No se versionan los pesos de M1 ni los datos WAV.
+
+### Próximos pasos
+
+Ampliar el ajuste fino mediante validación, estudiar la
+variabilidad, evaluar datos adicionales independientes y
+desarrollar la integración con RAG para el CP4.
