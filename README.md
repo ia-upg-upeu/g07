@@ -223,22 +223,63 @@ y evaluación experimental de M1 están pendientes para CP3.
 
 ## 5. Mejora sobre la línea base (CP3)
 
-**Mejora propuesta (pendiente de acuerdo con el profesor):** ajuste fino parcial del último bloque convolucional y capa densa, comparado con M0.
+**Estado de la mejora (CP3):** implementada,
+entrenada y evaluada.
 
-| Configuración inicial | M0 | M1 |
+Se realizó el ajuste fino parcial del bloque
+convolucional 4 de CNN10 y del clasificador
+previamente entrenado en M0.
+
+### 5.1. Configuración experimental ejecutada
+
+| Configuración | M0 | M1 |
 |---|---|---|
-| Épocas máximas | 15 | 20 |
-| Batch size | 32 | 16 |
-| Learning rate | 0,001 | 0,0001 |
-| Optimizador / pérdida | AdamW / CrossEntropy | AdamW / CrossEntropy |
-| Early stopping | 5 épocas | 5 épocas |
+| Épocas ejecutadas | 15 | 1 |
+| Batch size | 32 | 32 |
+| Learning rate clasificador | 0,001 | 0,0001 |
+| Learning rate CNN10 | Congelada | 0,00001 |
+| Optimizador | AdamW | AdamW |
+| Pérdida | CrossEntropyLoss | CrossEntropyLoss |
+| Early stopping | Paciencia 5 | No aplicado |
+| Semilla | 42 | 42 |
+| GPU | Tesla T4 | Tesla T4 |
+| Muestras de prueba | 837 | 837 |
 
-| Modelo / versión | F1 macro | Recall gun_shot | Δ vs. línea base |
-|---|---|---|---|
-| Línea base M0 | 0,8503 | 0,9375 | — |
-| Con la mejora M1 | Pendiente | Pendiente | Pendiente |
+### 5.2. Comparación con la línea base
 
-Los hiperparámetros de M0 corresponden al experimento ejecutado; los de M1 son una propuesta. Se mantendrán las particiones depuradas y se seleccionarán las configuraciones de M1 solo con entrenamiento y validación. No se reajustará M0 usando los resultados de prueba. Los detalles de M1 se registrarán en `docs/experiments.md`.
+| Métrica | M0 | M1 | Diferencia (pp) |
+|---|---:|---:|---:|
+| Accuracy | 83,99 % | 85,07 % | +1,08 |
+| Precision macro | 87,63 % | 87,57 % | -0,06 |
+| Recall macro | 83,98 % | 85,73 % | +1,75 |
+| F1 macro | 85,03 % | 86,07 % | +1,04 |
+| Recall gun_shot | 93,75 % | 96,88 % | +3,13 |
+| F1 gun_shot | 96,77 % | 98,41 % | +1,64 |
+| Recall siren | 60,24 % | 61,45 % | +1,21 |
+| F1 siren | 75,19 % | 76,12 % | +0,93 |
+
+![Comparación M0 vs. M1](eval/comparacion_M0_M1.png)
+
+### 5.3. Conclusión experimental
+
+El ajuste fino parcial registra una mejora
+preliminar del F1 macro de 1,04 puntos porcentuales.
+
+Los falsos negativos de disparos disminuyeron
+de dos a uno sobre 32 muestras de prueba.
+
+Se realizó una sola época de ajuste fino. Los
+resultados son preliminares y requieren validación
+adicional antes de una aplicación operativa.
+
+### 5.4. Evidencias
+
+- [Configuración experimental](eval/configs/m1_config.json)
+- [Notebook CP3](notebooks/SIAAR_CP3_M1.ipynb)
+- [Código fuente](src/train_m1.py)
+- [Registro de experimentos](docs/experiments.md)
+- [Matriz de confusión M1](eval/matriz_M1.png)
+- [Pesos de M1 en Google Drive](https://drive.google.com/file/d/1uFE-vc1uvaKRb952O7YIYsK9VjGVmcxD/view?usp=sharing)
 
 ## 6. Aplicación con LLM/VLM: RAG y/o agentes (CP4)
 
@@ -410,6 +451,16 @@ Los resultados de ambos estudios no son directamente comparables.
 - Resultados y gráficos: `eval/`.
 - Los pesos de M1 pueden regenerarse mediante el notebook.
 - No se versionan los pesos de M1 ni los datos WAV.
+
+### Pesos del modelo M1
+
+- Archivo: `M1_mejor.pth`.
+- Formato: PyTorch.
+- Ajuste fino parcial de CNN10: 1 época.
+- Almacenamiento externo: Google Drive.
+- [Descargar pesos del modelo M1](https://drive.google.com/file/d/1uFE-vc1uvaKRb952O7YIYsK9VjGVmcxD/view?usp=sharing)
+
+Los pesos se almacenan fuera del repositorio GitHub.
 
 ### Próximos pasos
 
