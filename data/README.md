@@ -82,3 +82,62 @@ licencia del dataset.
 
 La carpeta `data/sample/` queda reservada para
 ejemplos pequeños autorizados de prueba y demostración.
+
+## CP4. Corpus documental para RAG
+
+### 1. Descripción del corpus
+
+El corpus documental constituye la base de conocimiento del componente
+RAG del proyecto SIAAR.
+
+| Característica | Descripción |
+|---|---|
+| Archivo | `data/sample/documents.jsonl` |
+| Formato | JSON Lines (JSONL) |
+| Número inicial de documentos | 12 |
+| Idioma | Español |
+| Campos | `id`, `text` |
+| Procedencia | Elaboración propia basada en el proyecto SIAAR |
+| Uso | Recuperación documental y generación contextualizada |
+
+### 2. Fuentes y procedencia
+
+| Fuente | Contenido utilizado | Condición de uso |
+|---|---|---|
+| Kong et al. (2020), PANNs | Fundamentos del aprendizaje por transferencia | Síntesis propia con referencia bibliográfica |
+| UrbanSound8K | Características del dataset | Referencia al dataset original |
+| CP2 - SIAAR | Configuración y resultados del modelo M0 | Elaboración propia |
+| CP3 - SIAAR | Configuración y resultados del modelo M1 | Elaboración propia |
+| CP4 - SIAAR | Criterios de diseño, incertidumbre y supervisión humana | Elaboración propia |
+
+Referencias:
+
+- PANNs: https://doi.org/10.1109/TASLP.2020.3030497
+- UrbanSound8K: https://doi.org/10.1145/2647868.2655045
+- Registro de experimentos: [experiments.md](../docs/experiments.md)
+- Decisiones metodológicas: [decisions.md](../docs/decisions.md)
+
+### 3. Preparación documental
+
+Cada documento posee un identificador único y un contenido textual.
+Se utilizarán los registros breves como unidades iniciales de recuperación.
+
+La limpieza, generación de embeddings, indexación vectorial mediante
+Chroma y recuperación Top-K serán implementadas durante el CP4.
+
+### 4. Licencias, privacidad y limitaciones
+
+- Los textos del corpus son síntesis originales de elaboración propia.
+- No se incorporan grabaciones de audio ni datos personales al corpus.
+- No se reproducen íntegramente artículos científicos de terceros.
+- Se mantienen las condiciones de licencia de las fuentes originales.
+- El corpus inicial no contiene protocolos oficiales de actuación.
+- Las respuestas generadas requieren verificación humana.
+- El corpus deberá ampliarse con documentación autorizada del dominio.
+
+### 5. Finalidad experimental
+
+El corpus permitirá comparar las respuestas del mismo modelo de lenguaje
+con y sin recuperación documental, evaluando su pertinencia,
+fundamentación, consistencia y trazabilidad de fuentes.
+
