@@ -281,36 +281,112 @@ adicional antes de una aplicación operativa.
 - [Matriz de confusión M1](eval/matriz_M1.png)
 - [Pesos de M1 en Google Drive](https://drive.google.com/file/d/1uFE-vc1uvaKRb952O7YIYsK9VjGVmcxD/view?usp=sharing)
 
-## 6. Aplicación con LLM/VLM: RAG y/o agentes (CP4)
+## 6. CP4 — Aplicación integrada M1 + RAG + LLM
 
-**Arquitectura prevista en CP1, aún no implementada.**
+### Objetivo
+
+Implementar un prototipo funcional del Sistema Inteligente de Alertas Acústicas de Riesgo (SIAAR), integrando clasificación acústica, recuperación documental y
+generación de reportes contextualizados.
+
+### Arquitectura del sistema implementado
 
 ```mermaid
 flowchart TD
-    A[Audio WAV y metadatos opcionales] --> B[Preprocesamiento]
-    B --> C[PANNs CNN10 ajustado]
-    C --> D[Clase candidata y puntuación]
-    D --> E[Alerta preliminar en interfaz Gradio]
-    D --> F[Consulta de recuperación RAG]
-    G[Corpus documental autorizado] --> H[Fragmentación y embeddings]
-    H --> I[Índice vectorial FAISS]
+    A[Audio WAV] --> B[Preprocesamiento]
+    B --> C[Modelo M1 - PANNs CNN10]
+    C --> D[Clasificación y puntuación Softmax]
+    D --> F[Consulta RAG]
+    G[Corpus documental - 12 documentos] --> H[Embeddings MiniLM]
+    H --> I[ChromaDB]
     I --> F
-    F --> J[LLM con contexto recuperado]
+    F --> J[LLM Qwen2.5-1.5B-Instruct]
     D --> J
-    J --> K[Reporte con referencias]
-    K --> L[Verificación humana]
-    E --> L
+    J --> K[Reporte contextualizado]
+    D --> M[Interfaz Gradio]
+    K --> M
+    M --> L[Verificación humana]
 ```
 
-- LLM previsto: [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), inferencia en castellano.
-- Embeddings: [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2); recuperación FAISS; Python y Transformers; interfaz Gradio.
-- Corpus independiente del dataset: documentación técnica, fuentes públicas y procedimientos autorizados de registro y verificación. Selección definitiva, permisos y versiones pendientes.
-- Ejemplo de uso previsto: el operador ingresa un archivo WAV, recibe una clase candidata y un reporte contextualizado con referencias. El resultado no confirma un delito. El operador verifica el evento.
-- Evaluación: comparar el mismo LLM con y sin RAG en los mismos casos; Recall@k de recuperación, fidelidad, relevancia y afirmaciones no sustentadas. Evaluar también latencia, éxito de tareas, inyección de prompts y opinión de un representante del público objetivo.
+### Componentes tecnológicos
+
+| Componente | Tecnología |
+|---|---|
+| Clasificación acústica | PANNs CNN10 - M1 |
+| Corpus documental | 12 documentos JSONL |
+| Embeddings | MiniLM multilingüe |
+| Base vectorial | ChromaDB |
+| Recuperación | Top-K = 3 |
+| Modelo generativo | Qwen2.5-1.5B-Instruct |
+| Interfaz gráfica | Gradio |
+| Entorno experimental | Google Colab GPU/CPU |
+
+### Resultados experimentales
+
+| Indicador | Resultado |
+|---|---:|
+| F1 macro M0 | 85.03 % |
+| F1 macro M1 | 86.07 % |
+| Mejora F1 macro | +1.04 pp |
+| Hit@1 | 62.50 % |
+| Hit@3 | 87.50 % |
+| MRR@3 | 0.7292 |
+| Tiempo promedio sin RAG (CPU) | 83.86 s |
+| Tiempo promedio con RAG (CPU) | 116.79 s |
+
+### Prueba funcional
+
+Se verificó el funcionamiento del aplicativo Gradio mediante un audio real de UrbanSound8K.
+
+- Clase real: siren.
+- Clase predicha: siren.
+- Puntuación Softmax: 98.69 %.
+- Documentos recuperados: siaar_10, siaar_12 y siaar_01.
+
+### Entregables CP4
+
+- [Notebook integrado](notebooks/SIAAR_CP4_Aplicacion_Integrada.ipynb)
+- [Código del aplicativo](app/app.py)
+- [Instrucciones de ejecución](app/README.md)
+- [Dependencias CP4](app/requirements-cp4.txt)
+- [Corpus documental](data/sample/documents.jsonl)
+- [Resultados experimentales](eval/cp4/)
+- [Registro de experimentos](docs/experiments.md)
+- [Registro de decisiones](docs/decisions.md)
+
+### Reproducibilidad
+
+El modelo M1 se recupera desde el checkpoint generado en CP3, sin repetir su entrenamiento.
+
+El notebook contiene el procedimiento de integración.
+Las instrucciones de ejecución independiente se encuentran en `app/README.md`.
+
+### Conclusiones y limitaciones
+
+La integración permitió implementar un prototipo funcional de clasificación acústica y generación de reportes contextualizados.
+
+El RAG aportó información específica del proyecto a las respuestas del LLM, con un incremento del tiempo promedio de respuesta en CPU del 39.26 %.
+
+Los resultados son preliminares. Se requiere ampliar el corpus, las consultas de evaluación y la validación con audios independientes, así como verificar la
+ejecución integral del aplicativo fuera de Colab.
+
+SIAAR no confirma incidentes reales. Sus predicciones requieren supervisión y verificación humana.
+
+### Próximos pasos
+
+- Ampliar la evaluación del recuperador y del LLM.
+- Evaluar fidelidad, relevancia y afirmaciones no sustentadas.
+- Evaluar la resistencia frente a la inyección de prompts.
+- Realizar pruebas con usuarios representativos.
+- Validar el sistema con audios independientes.
 
 ## 7. Resultados, riesgos y limitaciones (Final)
 
-El CP2 cuenta con resultados experimentales de M0 (ver sección 4). Aún no existe un prototipo integrado ni desplegado. El rendimiento se limita a la partición fija de UrbanSound8K: no demuestra generalización a Tacna, ni reducción de delitos o tiempos de respuesta. El pequeño soporte de `gun_shot`, el posible sobreajuste y el bajo recall de `siren` son limitaciones observadas. El CP3 evaluará el ajuste fino con el mismo protocolo, sin usar prueba para optimizar hiperparámetros.
+Los checkpoints CP2 y CP3 permitieron evaluar los modelos M0 y M1, respectivamente. En CP4 se implementó un prototipo integrado con M1, RAG, LLM y Gradio.
+
+Los resultados son preliminares y se limitan a las particiones experimentales de UrbanSound8K, al corpus documental construido y a las consultas evaluadas.
+
+No demuestran generalización a Tacna ni reducción de delitos o tiempos de respuesta operativa.
+Se requiere validación adicional con audios independientes y condiciones reales.
 
 Riesgos preliminares y controles: falsos positivos y negativos (análisis de errores y verificación humana); desbalance (evaluar ponderación de la pérdida con datos de entrenamiento); generalización limitada a ambientes locales; alucinaciones (referencias y abstención); inyección de prompts (separar documentos e instrucciones y realizar pruebas); privacidad (datos autorizados y minimización). No se automatizarán decisiones coercitivas ni se publicarán credenciales.
 
@@ -326,17 +402,28 @@ Riesgos preliminares y controles: falsos positivos y negativos (análisis de err
 
 Fuentes: [UrbanSound8K](https://zenodo.org/records/1203745) · [PANNs código](https://github.com/qiuqiangkong/audioset_tagging_cnn) · [pesos CNN10](https://zenodo.org/records/3960586). La reproducción se realizó en el entorno Colab descrito en la sección 4; falta fijar las versiones completas de dependencias y el commit exacto de PANNs para fortalecer la reproducibilidad.
 
-### Aplicación integrada (pendiente de CP4)
+### Ejecución de la aplicación integrada CP4
 
-Se conservan los comandos originales de la plantilla como referencia. No constituyen una ejecución verificada de la aplicación integrada:
+#### Opción 1. Google Colab
 
-```bash
-python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env  # Completar variables; nunca subir .env
-python -m pytest
-python app/app.py
-```
+1. Abrir el [notebook CP4](notebooks/SIAAR_CP4_Aplicacion_Integrada.ipynb).
+2. Montar Google Drive.
+3. Recuperar el checkpoint M1 generado en CP3.
+4. Ejecutar las celdas en orden.
+5. Activar el lanzamiento de Gradio en la celda D4.
+
+Se recomienda GPU, aunque el sistema admite CPU.
+No es necesario repetir el entrenamiento de M1.
+
+#### Opción 2. Entorno Python independiente
+
+Consultar los siguientes recursos:
+
+- [Instrucciones de instalación y ejecución](app/README.md).
+- [Dependencias del aplicativo](app/requirements-cp4.txt).
+- [Código fuente](app/app.py).
+
+La ejecución integral en un entorno independiente requiere validación adicional.
 
 ## 9. Informe final (Final)
 
