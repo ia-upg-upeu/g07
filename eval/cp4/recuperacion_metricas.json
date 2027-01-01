@@ -1,0 +1,11 @@
+{
+    "modelo_embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "documentos_indexados": 12,
+    "dimension_embeddings": 384,
+    "metrica_distancia": "cosine",
+    "consultas_evaluadas": 8,
+    "top_k": 3,
+    "hit_at_1": 0.625,
+    "hit_at_3": 0.875,
+    "mrr_at_3": 0.7291666666666666
+}

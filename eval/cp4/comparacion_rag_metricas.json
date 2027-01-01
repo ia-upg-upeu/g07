@@ -1,0 +1,9 @@
+{
+    "dispositivo": "cpu",
+    "consultas": 3,
+    "respuestas_generadas": 6,
+    "tiempo_promedio_sin_rag": 83.86,
+    "tiempo_promedio_con_rag": 116.79,
+    "incremento_tiempo_seg": 32.93,
+    "incremento_porcentual": 39.26
+}

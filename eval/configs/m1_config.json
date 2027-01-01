@@ -1,0 +1,33 @@
+{
+    "proyecto": "SIAAR",
+    "experimento": "E02",
+    "modelo": "M1",
+    "arquitectura": "PANNs CNN10",
+    "checkpoint_inicial": "Cnn10_mAP=0.380.pth",
+    "clasificador_inicial": "M0_mejor.pth",
+    "dataset": "UrbanSound8K",
+    "entrenamiento": 7000,
+    "validacion": 816,
+    "prueba": 837,
+    "sample_rate": 32000,
+    "duracion_segundos": 4,
+    "bloques_congelados": [
+        1,
+        2,
+        3
+    ],
+    "bloque_ajustado": 4,
+    "estadisticas_batchnorm": "congeladas",
+    "embedding": 512,
+    "clases": 10,
+    "optimizador": "AdamW",
+    "learning_rate_cnn10": 1e-05,
+    "learning_rate_clasificador": 0.0001,
+    "batch_size": 32,
+    "epocas": 1,
+    "semilla": 42,
+    "funcion_perdida": "CrossEntropyLoss",
+    "gpu": "Tesla T4",
+    "pytorch": "2.14.1+cu130",
+    "commit_panns": "d2f4b8c18eab44737fcc0de1248ae21eb43f6aa4"
+}

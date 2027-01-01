@@ -1,3 +1,13 @@
-{"id": "doc1", "text": "La entrega de turno resume el estado del paciente, los eventos de las últimas horas y las tareas pendientes."}
-{"id": "doc2", "text": "Una anamnesis completa incluye queja principal, historia de la enfermedad actual, antecedentes y revisión por sistemas."}
-{"id": "doc3", "text": "LoRA ajusta modelos grandes entrenando matrices de bajo rango y mantiene congelados los pesos originales."}
+
+{"id":"siaar_01","text":"SIAAR es un proyecto experimental orientado al reconocimiento de eventos acústicos de riesgo urbano para apoyar la toma de decisiones mediante alertas contextualizadas y supervisión humana."}
+{"id":"siaar_02","text":"El artículo científico PANNs de Kong et al. (2020), DOI 10.1109/TASLP.2020.3030497, fundamenta el uso de redes neuronales acústicas preentrenadas y el aprendizaje por transferencia."}
+{"id":"siaar_03","text":"SIAAR utiliza UrbanSound8K con diez clases acústicas. Después de depurar el solapamiento por fsID, se dispone de 7000 muestras de entrenamiento, 816 de validación y 837 de prueba."}
+{"id":"siaar_04","text":"El modelo M0 utiliza CNN10 como extractor congelado de características acústicas y un clasificador lineal de 512 entradas y 10 salidas. Obtuvo un F1 macro de 85.03 por ciento."}
+{"id":"siaar_05","text":"El modelo M1 aplica ajuste fino parcial del cuarto bloque convolucional de CNN10 y del clasificador. Los bloques 1, 2 y 3 y la capa fc1 permanecen congelados."}
+{"id":"siaar_06","text":"M1 obtuvo una exactitud de 85.07 por ciento y un F1 macro de 86.07 por ciento, frente al F1 macro de 85.03 por ciento de M0. La mejora preliminar fue de 1.04 puntos porcentuales."}
+{"id":"siaar_07","text":"En la evaluación experimental de la clase gun_shot, M1 clasificó correctamente 31 de 32 muestras reales. El recall alcanzó 96.88 por ciento. Estos resultados no garantizan la detección de todos los disparos en condiciones reales."}
+{"id":"siaar_08","text":"En la clase siren, M1 obtuvo un recall de 61.45 por ciento, clasificando correctamente 51 de 83 muestras. Persisten confusiones con otras clases acústicas, especialmente dog_bark."}
+{"id":"siaar_09","text":"Un falso positivo corresponde a una alerta generada por una clasificación incorrecta. Un falso negativo corresponde a un evento de interés que el modelo no reconoció. Ambos errores deben considerarse al evaluar SIAAR."}
+{"id":"siaar_10","text":"Como criterio de diseño del prototipo SIAAR, las predicciones del clasificador constituyen indicios acústicos y no confirmaciones de incidentes. La verificación humana es necesaria antes de considerar una decisión operativa."}
+{"id":"siaar_11","text":"Los resultados de M1 son preliminares porque se ejecutó una sola época de ajuste fino y se utilizó una única semilla. Se requieren experimentos adicionales y evaluación con audios locales independientes."}
+{"id":"siaar_12","text":"El componente RAG de SIAAR recupera información documental relevante para proporcionar contexto al modelo de lenguaje. El reporte debe distinguir la predicción acústica, la puntuación del modelo, las fuentes recuperadas y las limitaciones de la evidencia disponible."}
