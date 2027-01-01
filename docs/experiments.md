@@ -276,3 +276,74 @@ Los resultados de ambos estudios no son directamente comparables.
 Ampliar el ajuste fino mediante validación, estudiar la
 variabilidad, evaluar datos adicionales independientes y
 desarrollar la integración con RAG para el CP4.
+
+## CP4 — Integración y evaluación del sistema SIAAR
+
+### Configuración experimental
+
+- Clasificador acústico: M1 (CNN10 + clasificador lineal).
+- Corpus RAG: 12 documentos.
+- Embeddings: paraphrase-multilingual-MiniLM-L12-v2.
+- Dimensión: 384.
+- Base vectorial: ChromaDB.
+- Distancia: coseno.
+- Recuperación: Top-K = 3.
+- LLM: Qwen2.5-1.5B-Instruct.
+- Interfaz: Gradio.
+
+### Evaluación del recuperador RAG
+
+Se evaluaron ocho consultas con documentos esperados.
+
+| Métrica | Resultado |
+|---|---:|
+| Hit@1 | 62.50 % |
+| Hit@3 | 87.50 % |
+| MRR@3 | 0.7292 |
+
+### Prueba funcional del sistema integrado
+
+- Audio: 159742-8-0-0.wav.
+- Dataset: UrbanSound8K, fold 10.
+- Clase real: siren.
+- Clase predicha: siren.
+- Puntuación Softmax: 98.69 %.
+- Documentos recuperados: siaar_10, siaar_12 y siaar_01.
+
+La prueba permitió verificar el funcionamiento del
+clasificador, la recuperación documental y la generación
+del reporte mediante Gradio.
+
+### Evaluación comparativa con y sin RAG
+
+Se realizaron tres consultas en dos condiciones,
+generando seis respuestas mediante CPU.
+
+| Consulta | Sin RAG (s) | Con RAG (s) |
+|---|---:|---:|
+| Mejora del F1 macro de M1 | 67.29 | 115.11 |
+| Limitaciones experimentales | 116.24 | 121.00 |
+| Verificación humana | 68.05 | 114.25 |
+| Promedio | 83.86 | 116.79 |
+
+El uso de RAG incrementó el tiempo promedio de respuesta
+en 39.26 %, pero favoreció la contextualización de las
+respuestas con información específica del proyecto.
+
+### Limitaciones
+
+- Corpus documental reducido.
+- Solo tres preguntas en la evaluación generativa.
+- Entrenamiento M1 de una época y una semilla.
+- Posibles errores y respuestas incompletas del LLM.
+- Ausencia de pruebas de significancia estadística.
+- Necesidad de validación adicional en condiciones reales.
+
+SIAAR constituye un prototipo experimental y sus
+predicciones requieren verificación humana.
+
+### Evidencias
+
+Los resultados originales se encuentran en `eval/cp4/`.
+El notebook y el aplicativo se encuentran en `notebooks/`
+y `app/`, respectivamente.
