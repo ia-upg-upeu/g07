@@ -86,3 +86,60 @@
 
 La mejora observada es preliminar. Se mantiene la
 verificación humana como requisito para alertas operativas.
+
+## CP4 — Decisiones técnicas de integración
+
+### 1. Reutilización del modelo M1
+
+Se decidió recuperar los pesos entrenados en CP3,
+evitando repetir el entrenamiento y preservando
+la continuidad experimental del proyecto.
+
+### 2. Recuperación documental RAG
+
+Se seleccionó MiniLM multilingüe para representar
+semánticamente el corpus documental.
+
+Se utilizó ChromaDB con distancia coseno y Top-K = 3
+para recuperar documentos relevantes para cada consulta.
+
+### 3. Modelo generativo
+
+Se seleccionó Qwen2.5-1.5B-Instruct por su tamaño
+y capacidad para generar respuestas contextualizadas
+en español con recursos computacionales limitados.
+
+### 4. Interfaz de usuario
+
+Se seleccionó Gradio para implementar una interfaz
+de prueba que permita cargar audios, visualizar
+predicciones y consultar reportes contextualizados.
+
+### 5. Continuidad ante restricciones de GPU
+
+Ante las interrupciones de Google Colab, se utilizó
+CPU para completar la evaluación comparativa del LLM
+con y sin RAG.
+
+Se implementó respaldo progresivo de las respuestas
+y métricas experimentales en Google Drive.
+
+### 6. Supervisión humana y uso responsable
+
+Las puntuaciones Softmax no representan métricas
+de precisión ni probabilidades calibradas.
+
+Las predicciones constituyen indicios acústicos
+y no confirmaciones de incidentes reales.
+
+El sistema requiere verificación humana y no ejecuta
+automáticamente decisiones operativas.
+
+### 7. Reproducibilidad
+
+Se consolidó el notebook CP4 y se incorporó
+el código del aplicativo, sus dependencias y las
+instrucciones de ejecución al repositorio.
+
+La adaptación independiente del aplicativo requiere
+validación integral adicional.
