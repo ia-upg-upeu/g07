@@ -1,0 +1,12 @@
+# Versiones comprobadas en la ejecución CP4
+sentence-transformers==5.7.0
+chromadb==1.5.9
+gradio==6.33.1
+# Seleccionar la distribución de PyTorch compatible con el dispositivo.
+torch
+torchlibrosa
+librosa
+soundfile
+transformers
+numpy
+pandas
